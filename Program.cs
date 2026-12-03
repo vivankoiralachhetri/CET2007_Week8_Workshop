@@ -4,47 +4,44 @@ using System.Collections.Generic;
 namespace CET2007_Week8_Workshop
 {
 	/// <summary>
-	/// Patient Triage System - Exercise 2: linear search, bubble sort and adding a patient.
+	/// Patient Triage System - Exercise 3: binary search and insertion sort.
 	/// </summary>
 	public class Program
 	{
 		/// <summary>
-		/// Entry point. Searches by name, sorts by Id, then adds a new patient.
+		/// Entry point. Sorts by Id, searches by Id with binary search, then sorts by Severity.
 		/// </summary>
 		/// <param name="args">Command-line arguments (not used).</param>
 		public static void Main(string[] args)
 		{
-			Console.WriteLine("=== Patient Triage System - Exercise 2 ===");
+			Console.WriteLine("=== Patient Triage System - Exercise 3 ===");
 
 			List<Patient> patients = new List<Patient>();
-			patients.Add(new Patient(101, "Alice", 4));
-			patients.Add(new Patient(205, "Lona", 2));
-			patients.Add(new Patient(302, "Sara", 5));
+			patients.Add(new Patient(101, "Alice J.", 4));
+			patients.Add(new Patient(205, "Mark A", 2));
+			patients.Add(new Patient(302, "Sara L", 5));
+			patients.Add(new Patient(150, "John C", 3));
 
 			Console.WriteLine("Initial Patient List:");
 			Console.WriteLine();
 			PrintPatients(patients);
 
-			// 1. Linear search by Name
-			Console.WriteLine();
-			Console.Write("Enter a patient name to search: ");
-			string name = Console.ReadLine()?.Trim();
-			Patient found = LinearSearchByName(patients, name);
-			Console.WriteLine(found != null ? "Patient found: " + found : "Patient not found.");
-
-			// 2. Bubble sort by Id
+			// 1. Sort by Id first - binary search only works on sorted data
 			Console.WriteLine();
 			Console.WriteLine("Sorting patients by ID (Bubble Sort)...");
 			BubbleSortById(patients);
 			PrintPatients(patients);
 
-			// 3. Add a new patient
+			// 2. Binary search by Id
 			Console.WriteLine();
-			AddPatient(patients);
+			int id = ReadInt("Enter an ID to search (Binary Search): ", int.MinValue, int.MaxValue);
+			Patient found = BinarySearchById(patients, id);
+			Console.WriteLine(found != null ? "Found: " + found : "Patient with ID " + id + " not found.");
 
+			// 3. Insertion sort by Severity (highest first)
 			Console.WriteLine();
-			Console.WriteLine("Updated patient list:");
-			Console.WriteLine();
+			Console.WriteLine("Sorting patients by Severity (Insertion Sort, high to low)...");
+			InsertionSortBySeverityDescending(patients);
 			PrintPatients(patients);
 
 			Console.ReadKey();
@@ -78,7 +75,8 @@ namespace CET2007_Week8_Workshop
 		/// <param name="patients">The list to sort in place.</param>
 		public static void BubbleSortById(List<Patient> patients)
 		{
-			
+			// Bubble sort is O(n²): two nested loops, so doubling the list size
+			// makes the work roughly four times larger.
 			int n = patients.Count;
 			for (int i = 0; i < n - 1; i++)
 			{
@@ -94,6 +92,60 @@ namespace CET2007_Week8_Workshop
 					}
 				}
 				if (!swapped) break; // already sorted, stop early
+			}
+		}
+
+		/// <summary>
+		/// Binary search: repeatedly halves the search range of a list that is
+		/// already sorted by Id (ascending).
+		/// Time complexity: O(log n) - each step discards half of the remaining patients.
+		/// </summary>
+		/// <param name="patients">A list sorted by Id in ascending order.</param>
+		/// <param name="id">The Id to look for.</param>
+		/// <returns>The matching patient, or null if none is found.</returns>
+		public static Patient BinarySearchById(List<Patient> patients, int id)
+		{
+			// Binary search is O(log n): every comparison throws away half of the
+			// remaining patients, so 1,000,000 patients need only about 20 steps.
+			int low = 0;
+			int high = patients.Count - 1;
+
+			while (low <= high)
+			{
+				int mid = low + (high - low) / 2;
+
+				if (patients[mid].Id == id)
+					return patients[mid];
+
+				if (patients[mid].Id < id)
+					low = mid + 1;   // target is in the right half
+				else
+					high = mid - 1;  // target is in the left half
+			}
+			return null;
+		}
+
+		/// <summary>
+		/// Insertion sort by Severity (descending, highest first). Builds the sorted
+		/// part of the list one patient at a time.
+		/// Time complexity: O(n²) in the worst case.
+		/// </summary>
+		/// <param name="patients">The list to sort in place.</param>
+		public static void InsertionSortBySeverityDescending(List<Patient> patients)
+		{
+			// Insertion sort is O(n²) in the worst case (nested loops).
+			for (int i = 1; i < patients.Count; i++)
+			{
+				Patient key = patients[i];
+				int j = i - 1;
+
+				// Shift patients with LOWER severity one place to the right.
+				while (j >= 0 && patients[j].Severity < key.Severity)
+				{
+					patients[j + 1] = patients[j];
+					j--;
+				}
+				patients[j + 1] = key;
 			}
 		}
 
