@@ -25,7 +25,7 @@ namespace CET2007_Week8_Workshop
 			Console.WriteLine();
 			foreach (Patient p in patients)
 			{
-				Console.WriteLine(p);
+				Console.WriteLine(p );
 			}
 
 			Console.ReadKey();
