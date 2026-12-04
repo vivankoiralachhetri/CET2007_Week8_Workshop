@@ -269,7 +269,7 @@ namespace CET2007_Week8_Workshop
 		/// <param name="prompt">The text shown to the user.</param>
 		/// <param name="min">The smallest accepted value.</param>
 		/// <param name="max">The largest accepted value.</param>
-		/// <returns>The valid number entered.</returns>
+		
 		public static int ReadInt(string prompt, int min, int max)
 		{
 			while (true)
