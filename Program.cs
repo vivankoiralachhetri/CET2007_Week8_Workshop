@@ -4,48 +4,94 @@ using System.Collections.Generic;
 namespace CET2007_Week8_Workshop
 {
 	/// <summary>
-	/// Patient Triage System - Exercise 3: binary search and insertion sort.
+	/// Patient Triage System: demonstrates linear search, binary search,
+	/// bubble sort, insertion sort and the built-in Sort() with IComparable.
 	/// </summary>
 	public class Program
 	{
 		/// <summary>
-		/// Entry point. Sorts by Id, searches by Id with binary search, then sorts by Severity.
+		/// Entry point. Shows the console menu (Exercise 4) until the user chooses 0 to exit.
 		/// </summary>
 		/// <param name="args">Command-line arguments (not used).</param>
 		public static void Main(string[] args)
 		{
-			Console.WriteLine("=== Patient Triage System - Exercise 3 ===");
+			List<Patient> patients = new List<Patient>
+			{
+				new Patient(101, "Alice Johnson", 4),
+				new Patient(205, "Mark Adams", 2),
+				new Patient(302, "Sara Lee", 5),
+				new Patient(150, "John Carter", 3)
+			};
 
-			List<Patient> patients = new List<Patient>();
-			patients.Add(new Patient(101, "Alice J.", 4));
-			patients.Add(new Patient(205, "Mark A", 2));
-			patients.Add(new Patient(302, "Sara L", 5));
-			patients.Add(new Patient(150, "John C", 3));
+			bool running = true;
+			while (running)
+			{
+				Console.WriteLine("=== Patient Triage System - Exercise 4 ===");
+				Console.WriteLine("1) Show all patients");
+				Console.WriteLine("2) Search patient by Name (Linear Search)");
+				Console.WriteLine("3) Sort by ID (Bubble Sort)");
+				Console.WriteLine("4) Search patient by ID (Binary Search)");
+				Console.WriteLine("5) Sort by Severity (Insertion Sort, high to low)");
+				Console.WriteLine("6) Sort by Name (Built-in Sort using IComparable)");
+				Console.WriteLine("7) Add a new patient");
+				Console.WriteLine("0) Exit");
+				Console.Write("Choose: ");
+				string choice = Console.ReadLine()?.Trim();
 
-			Console.WriteLine("Initial Patient List:");
-			Console.WriteLine();
-			PrintPatients(patients);
+				switch (choice)
+				{
+					case "1":
+						PrintPatients(patients);
+						break;
 
-			// 1. Sort by Id first - binary search only works on sorted data
-			Console.WriteLine();
-			Console.WriteLine("Sorting patients by ID (Bubble Sort)...");
-			BubbleSortById(patients);
-			PrintPatients(patients);
+					case "2":
+						SearchByNameMenu(patients);
+						break;
 
-			// 2. Binary search by Id
-			Console.WriteLine();
-			int id = ReadInt("Enter an ID to search (Binary Search): ", int.MinValue, int.MaxValue);
-			Patient found = BinarySearchById(patients, id);
-			Console.WriteLine(found != null ? "Found: " + found : "Patient with ID " + id + " not found.");
+					case "3":
+						Console.WriteLine("Sorting by ID (Bubble Sort)...");
+						BubbleSortById(patients);
+						PrintPatients(patients);
+						break;
 
-			// 3. Insertion sort by Severity (highest first)
-			Console.WriteLine();
-			Console.WriteLine("Sorting patients by Severity (Insertion Sort, high to low)...");
-			InsertionSortBySeverityDescending(patients);
-			PrintPatients(patients);
+					case "4":
+						// Binary search needs sorted data, so sort by Id first.
+						BubbleSortById(patients);
+						SearchByIdMenu(patients);
+						break;
 
-			Console.ReadKey();
+					case "5":
+						Console.WriteLine("Sorting by Severity (Insertion Sort, high to low)...");
+						InsertionSortBySeverityDescending(patients);
+						PrintPatients(patients);
+						break;
+
+					case "6":
+						Console.WriteLine("Sorting by Name (Built-in Sort using IComparable)...");
+						patients.Sort(); // uses Patient.CompareTo (IComparable) -> sorts by Name; O(n log n) on average
+						PrintPatients(patients);
+						break;
+
+					case "7":
+						AddPatient(patients);
+						break;
+
+					case "0":
+						Console.WriteLine("Goodbye!");
+						running = false;
+						continue; // skip the blank line below
+
+					default:
+						Console.WriteLine("Invalid option. Please choose 0-7.");
+						break;
+				}
+				Console.WriteLine();
+			}
 		}
+
+		// ------------------------------------------------------------------
+		// Searching
+		// ------------------------------------------------------------------
 
 		/// <summary>
 		/// Linear search: checks every patient one by one until the name matches.
@@ -65,34 +111,6 @@ namespace CET2007_Week8_Workshop
 				}
 			}
 			return null;
-		}
-
-		/// <summary>
-		/// Bubble sort by Id (ascending). Repeatedly swaps neighbouring patients
-		/// that are in the wrong order.
-		/// Time complexity: O(n²) - nested loops over the list.
-		/// </summary>
-		/// <param name="patients">The list to sort in place.</param>
-		public static void BubbleSortById(List<Patient> patients)
-		{
-			// Bubble sort is O(n²): two nested loops, so doubling the list size
-			// makes the work roughly four times larger.
-			int n = patients.Count;
-			for (int i = 0; i < n - 1; i++)
-			{
-				bool swapped = false;
-				for (int j = 0; j < n - i - 1; j++)
-				{
-					if (patients[j].Id > patients[j + 1].Id)
-					{
-						Patient temp = patients[j];
-						patients[j] = patients[j + 1];
-						patients[j + 1] = temp;
-						swapped = true;
-					}
-				}
-				if (!swapped) break; // already sorted, stop early
-			}
 		}
 
 		/// <summary>
@@ -125,6 +143,38 @@ namespace CET2007_Week8_Workshop
 			return null;
 		}
 
+		// ------------------------------------------------------------------
+		// Sorting
+		// ------------------------------------------------------------------
+
+		/// <summary>
+		/// Bubble sort by Id (ascending). Repeatedly swaps neighbouring patients
+		/// that are in the wrong order.
+		/// Time complexity: O(n²) - nested loops over the list.
+		/// </summary>
+		/// <param name="patients">The list to sort in place.</param>
+		public static void BubbleSortById(List<Patient> patients)
+		{
+			// Bubble sort is O(n²): two nested loops, so doubling the list size
+			// makes the work roughly four times larger.
+			int n = patients.Count;
+			for (int i = 0; i < n - 1; i++)
+			{
+				bool swapped = false;
+				for (int j = 0; j < n - i - 1; j++)
+				{
+					if (patients[j].Id > patients[j + 1].Id)
+					{
+						Patient temp = patients[j];
+						patients[j] = patients[j + 1];
+						patients[j + 1] = temp;
+						swapped = true;
+					}
+				}
+				if (!swapped) break; // already sorted, stop early
+			}
+		}
+
 		/// <summary>
 		/// Insertion sort by Severity (descending, highest first). Builds the sorted
 		/// part of the list one patient at a time.
@@ -147,6 +197,33 @@ namespace CET2007_Week8_Workshop
 				}
 				patients[j + 1] = key;
 			}
+		}
+
+		// ------------------------------------------------------------------
+		// Helpers (input / output)
+		// ------------------------------------------------------------------
+
+		/// <summary>Asks for a name and shows the result of the linear search.</summary>
+		/// <param name="patients">The list to search.</param>
+		public static void SearchByNameMenu(List<Patient> patients)
+		{
+			Console.Write("Enter a patient name to search: ");
+			string name = Console.ReadLine()?.Trim();
+			Patient found = LinearSearchByName(patients, name);
+			Console.WriteLine(found != null
+				? "Patient found: " + found
+				: "Patient not found.");
+		}
+
+		/// <summary>Asks for an Id and shows the result of the binary search.</summary>
+		/// <param name="patients">A list that is already sorted by Id.</param>
+		public static void SearchByIdMenu(List<Patient> patients)
+		{
+			int id = ReadInt("Enter an ID to search (Binary Search): ", int.MinValue, int.MaxValue);
+			Patient found = BinarySearchById(patients, id);
+			Console.WriteLine(found != null
+				? "Found: " + found
+				: "Patient with ID " + id + " not found.");
 		}
 
 		/// <summary>
